@@ -1,50 +1,3 @@
-/*!
- * The Frequency Awakening LaunchPad funnel: language (?ln=) + video swap by language, with a theme section
- * that is switched off until the theme classes exist. Hosted remotely so one update ships to every sub-account.
- *
- * FILE MAP (each section is independent, so edit one without touching the others):
- *   1. THEME      notes only. The theme resolver is a small INLINE script in the funnel head code (it must run
- *                 before the page paints, which a deferred file cannot do). See the snippet in section 1.
- *   2. LANGUAGE   Google Translate driven by ?ln=, account default, language kept across steps, legacy /fr links,
- *                 and a list of elements Google must never translate (initials, brand marks).
- *   3. VIDEOS     Bunny Stream video per language per slot, English fallback, reserved height until mounted.
- *
- * LOAD IT IN THE FUNNEL-LEVEL HEAD TRACKING CODE (applies to every step), config line first:
- *   <script>window.TFA_CONFIG = { defaultLang: '{{custom_values.default_language_code}}' };</script>
- *   <script src="https://cdn.jsdelivr.net/gh/Saith-Ahmad/tfa-funnel@COMMIT_OR_TAG/tfa-language-videos.js" defer></script>
- *
- * Language order of precedence:
- *   1. ?ln= in the URL (a supported code, or en for English)
- *   2. the visitor's earlier choice in this session (sessionStorage, including an explicit English)
- *   3. the account default (custom value default_language_code; empty means English)
- *   4. English
- *
- * VIDEO PLACEHOLDER (a Custom Code element on the page, one per video position):
- *   <div class="ol-video" data-video="home-3"></div>
- *   Slot keys: home-1, home-2, home-3, affiliate-1, affiliate-2, products-1, products-2, frequency-1
- */
-
-
-/* ==========================================================================================================
-   1. THEME   (notes only: nothing in this file sets the theme)
-   The theme is chosen by <html data-theme="light|aurora">; no attribute means dark. The page CSS reads it.
-   It is set by a small INLINE script in the funnel-level head code, placed BEFORE this file's script tag,
-   because it has to run before the first paint (this file is deferred, so a theme set from here would flash).
-   Precedence there: ?style= preview, then the visitor's saved choice (localStorage "tfa-theme", written by the footer
-   toggle widget), then the account default (custom value, via TFA_CONFIG.theme), then dark.
-   Values accepted: light, dark, aurora (azure is accepted as an alias). Anything else counts as dark.
-   ========================================================================================================== */
-
-
-/* ==========================================================================================================
-   2. LANGUAGE   (Google Translate driven by ?ln=)
-   2a. Hide Google's own UI
-   2b. Resolve the language, keep the URL in step, drive Google Translate
-   2c. Legacy per-language links (/fr, /ru) become ?ln=
-   ========================================================================================================== */
-
-/* ---- 2a. Google Translate UI: hidden ------------------------------------------------------------------
-   Injected as a <style> tag from here, so the CSS ships with the script and needs no copy in each account */
 (function () {
   if (document.getElementById('tfa-google-hide')) return;
 
@@ -399,30 +352,31 @@
 
   // slot -> language -> video. English is the fallback for any language that has no entry for a slot.
   var VIDEOS = {
-    // Home video 1: all 20 languages. English is this design's own video; the others come from the reference site.
+    // Slot keys are page positions, top to bottom. To reorder a page, move the entries between keys here.
+    // Home video 1 (NEW, Dec 2026): Welcome to The Frequency Awakening. 19 languages.
+    // Norwegian is left out on purpose: the source doc repeats the Italian video for it, so Norwegian falls back to English.
     'home-1': {
-      en: '689036/ad8151ce-a709-4fcd-8196-1be893203888',
-      bg: '4c2b255b-c87a-4f69-bfb5-4a879e540568',
-      cs: '69b08a67-14bf-402c-ae70-083fede042af',
-      da: '9d54cc00-c058-407b-8e2f-4ba3970c56b1',
-      nl: 'f8f892b3-7f2f-4ea6-9b4d-7f06f0355612',
-      fr: '680fec28-37ff-401f-971e-00fe15359fae',
-      de: '1bd67f05-9383-4ae2-ab94-5392c17f7e40',
-      el: 'f2de3578-5421-4cc7-a2a6-6ea8cc80927d',
-      he: '069146a0-9ac4-463c-b1d6-dc0d10d23b1c',
-      hi: 'd3f42a22-4b80-4f12-89c6-5f9de4141491',
-      hu: '714845/58ee5988-1df6-47f3-bcd6-50a11c618ccf',
-      it: 'e3541dbe-4d06-47bd-aecb-bc9b051084d8',
-      no: 'c3a1000f-a15c-43e6-9128-6e50da320d5a',
-      pl: '1db779b8-33cc-4a2d-9c55-1d3af70d3f64',
-      pt: '2d64e68e-a0a7-4fba-8740-218b19e86a46',
-      ro: '5adc5ff9-aed6-4893-8128-a9e839ec8516',
-      ru: 'eb6d68dd-b406-4ded-a185-5226706482fa',
-      es: '9cd5b4ad-1973-4f09-abc6-1405a51bf2dc',
-      sv: '754c5c9b-ce9e-40ea-962f-2c7a94d772d1',
-      tr: '5afd23da-ca40-4914-bd9f-163f7f4678e6'
+      en: '8b51efc6-397d-47fd-a072-8d384529b7ba',
+      bg: 'd6e1cc68-a472-4f6f-a185-b2a8d885c711',
+      cs: '6d9bdc03-3c5d-4d81-9bd0-2d92b52e8817',
+      da: '67de8cc3-32a1-42fc-8510-302fe7e26a67',
+      nl: 'ea34cc0b-84ee-4672-b79f-21fa0d959378',
+      fr: '174ac569-3e1e-41e5-af88-5362bd8710c8',
+      de: 'e16db4e5-8445-4b6f-bc77-2feba8c7c9b0',
+      el: 'ce289560-6072-498e-9a37-cad09f332069',
+      he: '93c5a71f-b0ed-47c1-b314-0666d4bbec8c',
+      hi: '31e112b8-5cee-47ab-8e31-c255e8d0aa1e',
+      hu: '04bd2b12-3240-4bf0-b5fe-4b4dc71df90d',
+      it: 'dea98c82-8717-49a4-a4e6-93d2a21a9865',
+      pl: 'a2ee84ec-13ea-4c66-b777-0b528ef0c659',
+      pt: 'c31fa62b-9760-4db2-aeaf-33f67c349b28',
+      ro: 'a1a6ae17-60c3-4343-82d6-d596d6adf454',
+      ru: '6e256980-f0f2-451e-b37f-66d71fdf2060',
+      es: 'b9bcfc44-dfd6-4814-b437-1fbe27cec66f',
+      sv: '3862bcab-2515-415b-a3c7-a669c506d893',
+      tr: 'e8df7e32-66a6-429c-9ec2-6543543dcfb1'
     },
-    // Home video 2: all 20 languages. English is this design's own video; the others come from the reference site.
+    // Home video 2: unchanged. All 20 languages.
     'home-2': {
       en: 'd7148501-2ff2-4101-8333-3c00a663fd68',
       bg: 'eb754889-4187-4d83-a2fc-3bb7b4449c7c',
@@ -445,7 +399,7 @@
       sv: 'f646eb94-5816-405c-b705-8c6430c8fc02',
       tr: 'b832ccc1-60ac-49c0-8d91-b2484aa0ed13'
     },
-    // NEW: The Future of Wellness Starts Here
+    // Home video 3: unchanged. The Future of Wellness Starts Here.
     'home-3': {
       en: 'a72d08fe-b656-4541-b106-3c8c7950639f',
       bg: '83e86fbb-2f94-4032-8554-c3a84218ce94',
@@ -468,8 +422,55 @@
       sv: 'aa9dffca-2888-4d0f-9354-e4b14cb0cc60',
       tr: 'e8761b4b-dd3b-4664-8e6e-65dafeaf5595'
     },
-    // NEW: Discover how you can earn (remove all old affiliate videos)
+    // Home video 4 (was home video 1, moved to the end in Dec 2026). All 20 languages.
+    // English is this design's own video; the others come from the reference site.
+    'home-4': {
+      en: '689036/ad8151ce-a709-4fcd-8196-1be893203888',
+      bg: '4c2b255b-c87a-4f69-bfb5-4a879e540568',
+      cs: '69b08a67-14bf-402c-ae70-083fede042af',
+      da: '9d54cc00-c058-407b-8e2f-4ba3970c56b1',
+      nl: 'f8f892b3-7f2f-4ea6-9b4d-7f06f0355612',
+      fr: '680fec28-37ff-401f-971e-00fe15359fae',
+      de: '1bd67f05-9383-4ae2-ab94-5392c17f7e40',
+      el: 'f2de3578-5421-4cc7-a2a6-6ea8cc80927d',
+      he: '069146a0-9ac4-463c-b1d6-dc0d10d23b1c',
+      hi: 'd3f42a22-4b80-4f12-89c6-5f9de4141491',
+      hu: '714845/58ee5988-1df6-47f3-bcd6-50a11c618ccf',
+      it: 'e3541dbe-4d06-47bd-aecb-bc9b051084d8',
+      no: 'c3a1000f-a15c-43e6-9128-6e50da320d5a',
+      pl: '1db779b8-33cc-4a2d-9c55-1d3af70d3f64',
+      pt: '2d64e68e-a0a7-4fba-8740-218b19e86a46',
+      ro: '5adc5ff9-aed6-4893-8128-a9e839ec8516',
+      ru: 'eb6d68dd-b406-4ded-a185-5226706482fa',
+      es: '9cd5b4ad-1973-4f09-abc6-1405a51bf2dc',
+      sv: '754c5c9b-ce9e-40ea-962f-2c7a94d772d1',
+      tr: '5afd23da-ca40-4914-bd9f-163f7f4678e6'
+    },
+    // Affiliate video 1 (NEW, Dec 2026): Creating Financial Freedom, The Frequency Awakening Opportunity. All 20 languages.
     'affiliate-1': {
+      en: '0d8d503b-5361-4c4e-bc39-b5eb40a6192c',
+      bg: 'd82c4941-893f-4690-a0c3-95b7bed759f2',
+      cs: '0ef214fd-e3d9-4227-988a-31091a53f5f4',
+      da: 'ef00eae7-0613-4fae-b00d-704bdc8c38b4',
+      nl: '940eafdb-6d54-40ae-8054-e748805df040',
+      fr: '123330b9-3969-402c-b421-bbacfe52825b',
+      de: 'e1e309a2-7b35-4449-9fe3-f43bb62a9f8d',
+      el: '0fbdb069-5f32-4db1-88f6-b5693cec1936',
+      he: '4d2716b9-e06b-402f-8286-1029a2ddda11',
+      hi: 'b0f7629f-c007-4a86-a4df-c45881401926',
+      hu: '8ad6b7b4-3b16-415d-90f5-0fd8aaab6055',
+      it: '0fb975ac-9ee9-4faf-bdaf-99abecbf644d',
+      no: '778ee596-fe0c-4435-a739-6e861b08bb46',
+      pl: '54daeed1-668d-4891-b978-69a164b1d53f',
+      pt: '90a90c1c-bca4-44fc-b5ae-27e390b4e859',
+      ro: 'bcf7eb99-6ab0-442d-b390-0208a33effe0',
+      ru: '57ba404c-6509-4f28-ae1f-6439ef456252',
+      es: '39d4812f-f176-4e2d-bb8f-438e5bba42fc',
+      sv: '840712cd-fd38-41fc-85b7-7d955d6d696f',
+      tr: 'e57989bb-bae6-4f34-b38b-9510718b631e'
+    },
+    // Affiliate video 2 (was affiliate-1, moved down one place in Dec 2026): Discover how you can earn.
+    'affiliate-2': {
       en: 'ee9e0c52-a879-49b6-a4fe-3b17402f6cc9',
       bg: '97d6932d-74a2-416e-936a-57a0be2ff55a',
       cs: '5fdd0d5c-1422-4158-a0c3-ff531ddfbd45',
@@ -491,8 +492,8 @@
       sv: '1a17691b-ce98-4fbb-9c9f-68f956e7bc19',
       tr: '3bf75d28-cc6f-43d5-8b96-805132da1e62'
     },
-    // NEW: The Power of 2
-    'affiliate-2': {
+    // Affiliate video 3 (was affiliate-2, moved down one place in Dec 2026): The Power of 2.
+    'affiliate-3': {
       en: '8cb808fc-0989-4d45-adbc-4a564da69528',
       bg: 'b7201ac5-c625-4ed5-bd04-5df02454c601',
       cs: '3f1818ec-5866-4795-875b-5b1a31dac67b',
