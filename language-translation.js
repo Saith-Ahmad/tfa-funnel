@@ -31,6 +31,8 @@
   function log() { if (DEBUG) console.log.apply(console, ['[OL Lang]'].concat([].slice.call(arguments))); }
 
   var STORE_KEY = 'ol_lang';
+  // The ln this script itself wrote into the URL from the account default (not a visitor choice)
+  var AUTO_KEY = 'ol_lang_auto';
 
   // Supported languages. To add one: add its code here and its videos in section 3.
   var ALLOWED = [
@@ -63,6 +65,13 @@
   var raw = null;
   try { raw = new URLSearchParams(window.location.search).get('ln'); } catch (e) {}
 
+  // An ln that this script added from the default earlier in this session is not a choice.
+  // Ignore it, so a reload or the next step follows the current default (which may have changed).
+  var auto = null;
+  try { auto = sessionStorage.getItem(AUTO_KEY); } catch (e) {}
+  var autoInUrl = raw !== null && auto !== null && normalize(raw) === auto;
+  if (autoInUrl) raw = null;
+
   var fromUrl = normalize(raw);                                               // a supported language in the URL
   var urlEnglish = raw !== null && String(raw).trim().toLowerCase() === 'en'; // explicit English in the URL
 
@@ -73,6 +82,7 @@
 
   var lang = null;      // the active non-English language, or null for English
   var english = false;  // true when English was chosen explicitly (this URL or an earlier step)
+  var fromDefault = false;
 
   if (fromUrl) {
     lang = fromUrl;
@@ -85,14 +95,18 @@
   } else {
     // No ln, or an unknown value like ?ln=hrm, and no earlier choice: use the account default
     lang = defaultLang;
+    fromDefault = true;
   }
 
   // Remember only what the visitor chose. The account default is a fallback, not a choice,
-  // so it is not stored; that way changing default_language_code takes effect for new visits.
+  // so it is not stored; that way changing default_language_code takes effect on the next load.
   // An explicit English is stored too, so the next step doesn't fall back to the default.
+  // AUTO_KEY records the ln written from the default, so the next load can tell it apart.
   try {
     if (fromUrl) sessionStorage.setItem(STORE_KEY, fromUrl);
     else if (urlEnglish) sessionStorage.setItem(STORE_KEY, 'en');
+    if (fromDefault && lang) sessionStorage.setItem(AUTO_KEY, lang);
+    else sessionStorage.removeItem(AUTO_KEY);
   } catch (e) {}
 
   // Shared with section 3 (videos) and with the language switcher widget
@@ -107,6 +121,15 @@
   // A visitor on a plain English funnel with no ln keeps an untouched URL.
   var wanted = lang || (english ? 'en' : null);
   if (!wanted && raw !== null) wanted = 'en'; // junk with nothing else to fall back to
+  if (!wanted && autoInUrl) {
+    // The default is now English: drop the stale ln this script added earlier
+    try {
+      var clean = new URL(window.location.href);
+      clean.searchParams.delete('ln');
+      history.replaceState(history.state, '', clean.pathname + clean.search + clean.hash);
+      log('stale default ln removed');
+    } catch (e) {}
+  }
   if (wanted && raw !== wanted) {
     try {
       var url = new URL(window.location.href);
